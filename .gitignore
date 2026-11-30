@@ -1,0 +1,11 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.VC.db
+.VC.opendb
+.sln
+.suo
+.user
+.log
