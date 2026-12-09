@@ -11,17 +11,24 @@ class GUILDMASTER_API ATestLisson : public AActor
 {
 	GENERATED_BODY()
 
+	
+	
+public:	
+	// Sets default values for this actor's properties
+	ATestLisson();
+
+	
 	enum class Rank { F, E, D, C, B, A, S };
+
+	FString PrintRank(Rank R);
 
 	struct Adventurer {
 		FString name;
 		int power;
 		Rank rank;
 	};
-	
-public:	
-	// Sets default values for this actor's properties
-	ATestLisson();
+
+	TArray<Adventurer> Team;
 
 protected:
 	// Called when the game starts or when spawned
