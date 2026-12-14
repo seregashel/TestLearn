@@ -20,19 +20,24 @@ public:
 
 	
 	enum class Rank { F, E, D, C, B, A, S }; //объявляем ранги
+	enum class AdventureStatus { Available, OnMission, Injured };
 
 	FString PrintRank(Rank R); // объявляем функцию вывода ранга
+	FString StatusToString(AdventureStatus Status);
 
 	struct Adventurer {			// Структура авантюристов
 		FString name;
 		int power;
 		Rank rank;
+		AdventureStatus status;
+		int DayMission;
 	};
 
 
-	TArray<Adventurer> Team;
+	TArray<Adventurer> Team; // Список авантюристов
 	
-	void PrintAdventures(TArray<Adventurer>& A);
+	void PrintAdventures(TArray<Adventurer>& A); // Выводим список авантюристов
+	
 
 
 	struct Contract {
@@ -47,7 +52,7 @@ public:
 
 	TArray <Contract> Board;
 
-	void PrintContract(TArray<Contract>& C);
+	void PrintContract(TArray<Contract>& C); // Выводиn список контрактов
 
 	struct Guild {
 		int Gold;
@@ -58,6 +63,8 @@ public:
 		TArray<Adventurer> adventures;
 		TArray<Contract> contracts;
 	};
+
+	void AdvanceDay(Guild& Master);
 
 protected:
 	// Called when the game starts or when spawned

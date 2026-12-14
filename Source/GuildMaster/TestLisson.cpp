@@ -28,13 +28,22 @@ FString ATestLisson::PrintRank(Rank R)
 	
 }
 
-void ATestLisson::PrintAdventures(TArray<Adventurer>& A)
+FString ATestLisson::StatusToString(AdventureStatus Status)
 {
-	for (int i = 0; i < A.Num(); i++) {
-		UE_LOG(LogTemp, Warning, TEXT("Имя: %s, Сила: %d, Ранг: %s "), *A[i].name, A[i].power, *PrintRank(A[i].rank));
-
+	switch (Status) {
+	case AdventureStatus::Injured: return TEXT(" Injured ");
+	case AdventureStatus::Available: return TEXT(" Available ");
+	case AdventureStatus::OnMission: return TEXT(" On mission ");
+	default: return TEXT(" ? ");
 	}
 }
+	void ATestLisson::PrintAdventures(TArray<Adventurer>&A)				// Выводим список авантюристов
+	{
+		for (int i = 0; i < A.Num(); i++) {
+			UE_LOG(LogTemp, Warning, TEXT("Имя: %s, Сила: %d, Ранг: %s , Статус: %s, День возврата : %d"), *A[i].name, A[i].power, *PrintRank(A[i].rank), *StatusToString(A[i].status), A[i].DayMission);
+
+		}
+	}
 
 
 
@@ -44,11 +53,25 @@ void ATestLisson::PrintAdventures(TArray<Adventurer>& A)
 
 
 
-void ATestLisson::PrintContract(TArray<Contract>& C)
+
+void ATestLisson::PrintContract(TArray<Contract>& C) // Выводим список контрактов
 {
 	for (int i = 0; i < C.Num(); i++) {
 		UE_LOG(LogTemp, Warning, TEXT("Название: %s | Описание: %s | Ранг: %s  | Мин. ранг: %s | Награда: %d | Дней : %d"), *C[i].name, *C[i].description, *PrintRank(C[i].difficulty), *PrintRank(C[i].MinRank), C[i].rewardGold, C[i].durationDays);
 	}
+}
+
+void ATestLisson::AdvanceDay(Guild& Master)
+{
+	Master.currentDay++;
+	Master.energy = Master.energyMax;
+	for (int i = 0; i < Master.adventures.Num(); i++) {
+		if (Master.adventures[i].status == AdventureStatus::OnMission && Master.adventures[i].DayMission <= Master.currentDay) {
+				Master.adventures[i].status = AdventureStatus::Available;
+			}
+		}
+	UE_LOG(LogTemp, Warning, TEXT("День: %d, Денег: %d, Репутация: %d, Эенергия: %d / %d"),Master.currentDay, Master.Gold, Master.reputation, Master.energy, Master.energyMax);
+	PrintAdventures(Master.adventures);
 }
 
 // Called when the game starts or when spawned
@@ -59,9 +82,9 @@ void ATestLisson::BeginPlay()
 	 
 	
 
-	Adventurer A{ TEXT("Мужик"), 74, Rank::C };
-	Adventurer B{ TEXT(" Женщина"), 47, Rank::D };
-	Adventurer C{ TEXT(" Пиздюк"), 12, Rank::F };
+	Adventurer A{ TEXT("Мужик"), 74, Rank::C, AdventureStatus::OnMission, 2};
+	Adventurer B{ TEXT(" Женщина"), 47, Rank::D, AdventureStatus::Available};
+	Adventurer C{ TEXT(" Пиздюк"), 12, Rank::F, AdventureStatus::OnMission, 3 };
 
 	Team.Add(A);
 	Team.Add(B);
@@ -95,9 +118,12 @@ void ATestLisson::BeginPlay()
 	Master.adventures = Team;
 	Master.contracts = Board;
 
-	UE_LOG(LogTemp, Warning, TEXT("Денег: %d, Репутация: %d, Эенергия: %d / %d"), Master.Gold, Master.reputation, Master.energy, Master.energyMax);
+	UE_LOG(LogTemp, Warning, TEXT("День: %d, Денег: %d, Репутация: %d, Эенергия: %d / %d"), Master.currentDay, Master.Gold, Master.reputation, Master.energy, Master.energyMax);
 	PrintAdventures(Master.adventures);
 	PrintContract(Master.contracts);
+
+	AdvanceDay(Master);
+	AdvanceDay(Master);
 
 	
 }
