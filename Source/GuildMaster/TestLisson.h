@@ -64,7 +64,9 @@ public:
 		TArray<Contract> contracts;
 	};
 
-	void AdvanceDay(Guild& Master);
+	void AdvanceDay(Guild& guild);
+
+	bool SpendEnergy(Guild& guild, int cost);
 
 protected:
 	// Called when the game starts or when spawned

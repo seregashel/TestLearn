@@ -11,7 +11,7 @@ ATestLisson::ATestLisson()
 	PrimaryActorTick.bCanEverTick = true;
 
 }
-
+// Функция вывода ранга
 FString ATestLisson::PrintRank(Rank R)
 {
 	switch (R) {
@@ -27,7 +27,7 @@ FString ATestLisson::PrintRank(Rank R)
 	
 	
 }
-
+// Функция вывода статуса авантюриста
 FString ATestLisson::StatusToString(AdventureStatus Status)
 {
 	switch (Status) {
@@ -37,7 +37,8 @@ FString ATestLisson::StatusToString(AdventureStatus Status)
 	default: return TEXT(" ? ");
 	}
 }
-	void ATestLisson::PrintAdventures(TArray<Adventurer>&A)				// Выводим список авантюристов
+// Выводим список авантюристов
+	void ATestLisson::PrintAdventures(TArray<Adventurer>&A)				
 	{
 		for (int i = 0; i < A.Num(); i++) {
 			UE_LOG(LogTemp, Warning, TEXT("Имя: %s, Сила: %d, Ранг: %s , Статус: %s, День возврата : %d"), *A[i].name, A[i].power, *PrintRank(A[i].rank), *StatusToString(A[i].status), A[i].DayMission);
@@ -47,31 +48,40 @@ FString ATestLisson::StatusToString(AdventureStatus Status)
 
 
 
-
-
-
-
-
-
-
-void ATestLisson::PrintContract(TArray<Contract>& C) // Выводим список контрактов
+	// Выводим список контрактов
+void ATestLisson::PrintContract(TArray<Contract>& C) 
 {
 	for (int i = 0; i < C.Num(); i++) {
 		UE_LOG(LogTemp, Warning, TEXT("Название: %s | Описание: %s | Ранг: %s  | Мин. ранг: %s | Награда: %d | Дней : %d"), *C[i].name, *C[i].description, *PrintRank(C[i].difficulty), *PrintRank(C[i].MinRank), C[i].rewardGold, C[i].durationDays);
 	}
 }
 
-void ATestLisson::AdvanceDay(Guild& Master)
+// Функция нового дня
+void ATestLisson::AdvanceDay(Guild& guild)
 {
-	Master.currentDay++;
-	Master.energy = Master.energyMax;
-	for (int i = 0; i < Master.adventures.Num(); i++) {
-		if (Master.adventures[i].status == AdventureStatus::OnMission && Master.adventures[i].DayMission <= Master.currentDay) {
-				Master.adventures[i].status = AdventureStatus::Available;
+	guild.currentDay++;
+	guild.energy = guild.energyMax;
+	for (int i = 0; i < guild.adventures.Num(); i++) {
+		if (guild.adventures[i].status == AdventureStatus::OnMission && guild.adventures[i].DayMission <= guild.currentDay) {
+				guild.adventures[i].status = AdventureStatus::Available;
 			}
 		}
-	UE_LOG(LogTemp, Warning, TEXT("День: %d, Денег: %d, Репутация: %d, Эенергия: %d / %d"),Master.currentDay, Master.Gold, Master.reputation, Master.energy, Master.energyMax);
-	PrintAdventures(Master.adventures);
+	UE_LOG(LogTemp, Warning, TEXT("День: %d, Денег: %d, Репутация: %d, Эенергия: %d / %d"),guild.currentDay, guild.Gold, guild.reputation, guild.energy, guild.energyMax);
+	PrintAdventures(guild.adventures);
+}
+
+bool ATestLisson::SpendEnergy(Guild& guild, int cost)
+{
+	if (guild.energy < cost) {
+		UE_LOG(LogTemp, Warning, TEXT("Провал"));
+		return false;
+	}
+	else if (guild.energy >= cost) {
+		guild.energy = guild.energy - cost;
+		UE_LOG(LogTemp, Warning, TEXT("Успех! Энергии осталось :%d"), guild.energy);
+		return true;
+	}
+	else return false;
 }
 
 // Called when the game starts or when spawned
@@ -81,11 +91,13 @@ void ATestLisson::BeginPlay()
 	Super::BeginPlay();
 	 
 	
-
+	// Создали трех авантюристов
 	Adventurer A{ TEXT("Мужик"), 74, Rank::C, AdventureStatus::OnMission, 2};
 	Adventurer B{ TEXT(" Женщина"), 47, Rank::D, AdventureStatus::Available};
 	Adventurer C{ TEXT(" Пиздюк"), 12, Rank::F, AdventureStatus::OnMission, 3 };
-
+	
+	
+	// Добавили авантюристов в гильдию
 	Team.Add(A);
 	Team.Add(B);
 	Team.Add(C);
@@ -96,12 +108,13 @@ void ATestLisson::BeginPlay()
 		//UE_LOG(LogTemp, Warning, TEXT("Имя: %s, Сила: %d, Ранг: %s "), *Team[i].name, Team[i].power, *PrintRank(Team[i].rank));
 	//}
 
-
+	// Создали контракты
 	Contract One{ TEXT(" Крысы в подвале"), TEXT("Избавься от крыс в подвале таверны"), Rank::F, Rank::F, 20, 1 };
 	Contract Two{ TEXT(" Охрана каравана"), TEXT("Сопроводи караван в соседний город"), Rank::D, Rank::E, 60, 2 };
 	Contract Three{ TEXT("Пропавший ребенок"), TEXT("Женщина на рынке потеряла ребенка и просит найти его"), Rank::D, Rank::E, 15, 1 };
 	Contract Four{ TEXT("Логово гоблинов"), TEXT("Недалеко от фермы обнаружили пещеру с гоблинами. Местные фермеры просят разобраться с ними"), Rank::C, Rank::D, 100, 3 };
 
+	// Добавили контрактфы в список
 	Board.Add(One);
 	Board.Add(Two);
 	Board.Add(Three);
@@ -114,17 +127,20 @@ void ATestLisson::BeginPlay()
 		//UE_LOG(LogTemp, Warning, TEXT("Имя: %s, Сила: %d, Ранг: %s "), *B.name, B.power, *PrintRank(B.rank));
 	//}
 	
-	Guild Master{ 100, 0, 4, 4,1,  };
-	Master.adventures = Team;
-	Master.contracts = Board;
+	Guild guild{ 100, 0, 4, 4,1,  };
+	guild.adventures = Team;
+	guild.contracts = Board;
 
-	UE_LOG(LogTemp, Warning, TEXT("День: %d, Денег: %d, Репутация: %d, Эенергия: %d / %d"), Master.currentDay, Master.Gold, Master.reputation, Master.energy, Master.energyMax);
-	PrintAdventures(Master.adventures);
-	PrintContract(Master.contracts);
+	UE_LOG(LogTemp, Warning, TEXT("День: %d, Денег: %d, Репутация: %d, Эенергия: %d / %d"), guild.currentDay, guild.Gold, guild.reputation, guild.energy, guild.energyMax);
+	PrintAdventures(guild.adventures);
+	PrintContract(guild.contracts);
 
-	AdvanceDay(Master);
-	AdvanceDay(Master);
+	//AdvanceDay(guild);
+	//AdvanceDay(guild);
 
+	SpendEnergy(guild, 5);
+	SpendEnergy(guild, 1);
+	SpendEnergy(guild, 1);
 	
 }
 
